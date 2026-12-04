@@ -5,10 +5,12 @@
 
   [INVENTORY: CRITICAL ITEMS (SLUG/RESIN) MISSING FROM ERP]
     (These rows are zeroed out in Excel and marked 'Not active in ERP' in Column K)
-    • [URGENT] [PERSISTENT] Item ID 3503 (35X5.0) [Slug] is missing from inventory.xls - ZEROED OUT (Not active in ERP)
+    • [URGENT] [NEW] Item ID 6 (25X4.5 S/M) [Slug] is missing from inventory.xls - ZEROED OUT (Not active in ERP)
+    • [URGENT] [NEW] Item ID 3597 (SLUG 30X4.8) [Slug] is missing from inventory.xls - ZEROED OUT (Not active in ERP)
+    • [URGENT] [NEW] Item ID 3935 (32x5.0) [Slug] is missing from inventory.xls - ZEROED OUT (Not active in ERP)
+    • [NEW] Item ID 4077 (25X5.0) [Slug] is missing from inventory.xls - ZEROED OUT (Not active in ERP)
 
   [PENDING ORDERS: FLOOR ADVISORY (NON-BLOCKING)]
     (Shop-floor pending differences e.g. unrecorded prior batches, scheduling delays - does not halt push)
-    • Summary sheet dispatch difference for PET Dispatch (MTD): Imran=104,153 vs Dashboard=123,336 (diff=+19,183) — Dashboard reflects authoritative ERP export; Imran sheet may have timing lag or unrecorded dispatch
-    • Pending Order SKU difference for 'HELLO HAIR': Bal diff=+22,424 (11.8% > 10% margin; Req diff=+476,528, Prod diff=+454,104)
+    • Pending Order SKU difference for 'HELLO HAIR': Bal diff=+22,424 (11.8% > 10% margin; Req diff=+531,982, Prod diff=+509,558)
 

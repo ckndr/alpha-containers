@@ -7,7 +7,7 @@ Reads Production_Log, MRP, Inventory, and BOM from active Tubex_<Mon><YY>.xlsx:
      populates Actual Good, Wastage, Variance, Status for dates <= max_prod_date;
      updates the 4-row MRP Reconciliation box, Order Progress & Forecast Finish,
      Weekly Summary, and the 12-column Live Material Readiness & Cumulative
-     Depletion table across all 9 scheduled batches).
+     Depletion table across all 10 scheduled batches).
   2. Supports --replan to intentionally re-cascade PET_Plan forward schedule
      from max_prod_date + 1 using live MRP remaining balances.
   3. Hook for Tubes_Plan (updates Actuals/Status/Forecast when sheet exists,
@@ -51,6 +51,11 @@ MONTH_ABBR_TO_FULL = {
     'may': 'May', 'jun': 'June', 'jul': 'July', 'aug': 'August',
     'sep': 'September', 'oct': 'October', 'nov': 'November', 'dec': 'December',
 }
+MONTH_ABBR_TO_NUM = {
+    'jan': 1, 'feb': 2, 'mar': 3, 'apr': 4,
+    'may': 5, 'jun': 6, 'jul': 7, 'aug': 8,
+    'sep': 9, 'oct': 10, 'nov': 11, 'dec': 12,
+}
 
 # Mould/colour group for changeover transitions
 PET_MOULD_GROUP = {
@@ -77,23 +82,23 @@ PET_SKU_META = {
 
 # Order Progress display sequence (matches revised minimum-changeover sequence)
 ORDER_PROGRESS_ROWS = [
-    (8001, '150 ml', 'Alpha Labs PVT LTD',     'Alpha 150ml TRP',     date(2027, 2, 1)),
+    (8001, '150 ml', 'Alpha Labs PVT LTD',     'Alpha 150ml TRP',     date(2027, 2, 3)),
     (8008, '200 ml', 'Samsol',                 'Samsol Black 200ml',  date(2026, 11, 25)),
     (8011, '120 ml', 'Samsol',                 'Samsol Black 120ml',  date(2026, 11, 28)),
-    (8005, '120 ml', 'Samsol',                 'Samsol Yellow 120ml', date(2026, 12, 2)),
-    (8020, '150 ml', 'Alpha Labs PVT LTD',     'Alpha 150ml Capsule', date(2026, 12, 7)),
-    (8015, '130 ml', 'Mablay Beauty PVT LTD.', 'Mablay 130ml White',  date(2026, 12, 9)),
-    (8007, '200 ml', 'Samsol',                 'Samsol White 200ml',  date(2026, 12, 12)),
-    (8006, '200 ml', 'Samsol',                 'Samsol Yellow 200ml', date(2026, 12, 17)),
+    (8005, '120 ml', 'Samsol',                 'Samsol Yellow 120ml', date(2026, 12, 14)),
+    (8007, '200 ml', 'Samsol',                 'Samsol White 200ml',  date(2026, 12, 3)),
+    (8020, '150 ml', 'Alpha Labs PVT LTD',     'Alpha 150ml Capsule', date(2026, 12, 8)),
+    (8015, '130 ml', 'Mablay Beauty PVT LTD.', 'Mablay 130ml White',  date(2026, 12, 10)),
+    (8006, '200 ml', 'Samsol',                 'Samsol Yellow 200ml', date(2026, 12, 19)),
 ]
 
 WEEKLY_ROWS_META = [
     (date(2026, 11, 1), 'Week 3', '18 Nov – 21 Nov', 'Alpha 150ml TRP', 'Alpha 150ml TRP'),
     (date(2026, 11, 1), 'Week 4', '22 Nov – 28 Nov', 'Samsol Compact Black 200ml, Samsol Compact Black 120ml', 'Samsol Blk 200ml, Samsol Blk 120ml'),
     (date(2026, 11, 1), 'Week 5', '29 Nov – 30 Nov', 'Samsol Yellow 120ml', 'Samsol Ylw 120ml'),
-    (date(2026, 12, 1), 'Week 1', '01 Dec – 07 Dec', 'Samsol Yellow 120ml, Alpha 150ml Capsule', 'Samsol Ylw 120ml, Alpha Cap'),
-    (date(2026, 12, 1), 'Week 2', '08 Dec – 14 Dec', 'Mablay 130ml White, Samsol White 200ml, Samsol Yellow 200ml', 'Mablay Wht, Samsol Wht 200ml, Samsol Ylw 200ml'),
-    (date(2026, 12, 1), 'Week 3', '15 Dec – 21 Dec', 'Samsol Yellow 200ml, Alpha 150ml TRP', 'Samsol Ylw 200ml, Alpha TRP'),
+    (date(2026, 12, 1), 'Week 1', '01 Dec – 07 Dec', 'Samsol White 200ml, Alpha 150ml Capsule', 'Samsol Wht 200ml, Alpha Cap'),
+    (date(2026, 12, 1), 'Week 2', '08 Dec – 14 Dec', 'Alpha 150ml Capsule, Mablay 130ml White, Samsol Yellow 120ml', 'Alpha Cap, Mablay Wht, Samsol Ylw 120ml'),
+    (date(2026, 12, 1), 'Week 3', '15 Dec – 21 Dec', 'Samsol Yellow 200ml', 'Samsol Ylw 200ml'),
     (date(2026, 12, 1), 'Week 4', '22 Dec – 28 Dec', 'Alpha 150ml TRP', 'Alpha 150ml TRP'),
     (date(2026, 12, 1), 'Week 5', '29 Dec – 31 Dec', 'Alpha 150ml TRP', 'Alpha 150ml TRP'),
     (date(2027, 1, 1),  'Week 1', '01 Jan – 07 Jan', 'Alpha 150ml TRP', 'Alpha 150ml TRP'),
@@ -101,24 +106,35 @@ WEEKLY_ROWS_META = [
     (date(2027, 1, 1),  'Week 3', '15 Jan – 21 Jan', 'Alpha 150ml TRP', 'Alpha 150ml TRP'),
     (date(2027, 1, 1),  'Week 4', '22 Jan – 28 Jan', 'Alpha 150ml TRP', 'Alpha 150ml TRP'),
     (date(2027, 1, 1),  'Week 5', '29 Jan – 31 Jan', 'Alpha 150ml TRP', 'Alpha 150ml TRP'),
-    (date(2027, 2, 1),  'Week 1', '01 Feb',          'Alpha 150ml TRP', 'Alpha 150ml TRP'),
+    (date(2027, 2, 1),  'Week 1', '01 Feb – 03 Feb', 'Alpha 150ml TRP', 'Alpha 150ml TRP'),
 ]
 
-# Scheduled 9-batch sequence for Material Readiness & Cumulative Depletion
+# Scheduled 10-batch sequence for Material Readiness & Cumulative Depletion
 SCHEDULED_BATCHES = [
-    (1, 'Nov 18–21',    'Alpha Labs PVT LTD',     8001, 'Alpha 150ml TRP (T1)',       'T1',   40000),
-    (2, 'Nov 23–25',    'Samsol',                 8008, 'Samsol Compact Black 200ml', 'FULL', None),
-    (3, 'Nov 27–28',    'Samsol',                 8011, 'Samsol Compact Black 120ml', 'FULL', None),
-    (4, 'Nov 30–Dec 2', 'Samsol',                 8005, 'Samsol Yellow 120ml',        'FULL', None),
-    (5, 'Dec 4–7',      'Alpha Labs PVT LTD',     8020, 'Alpha 150ml Capsule',        'FULL', None),
-    (6, 'Dec 9',        'Mablay Beauty PVT LTD.', 8015, 'Mablay 130ml White',         'FULL', None),
-    (7, 'Dec 11–12',    'Samsol',                 8007, 'Samsol White 200ml',         'FULL', None),
-    (8, 'Dec 14–17',    'Samsol',                 8006, 'Samsol Yellow 200ml',        'FULL', None),
-    (9, 'Dec 19–Feb 1', 'Alpha Labs PVT LTD',     8001, 'Alpha 150ml TRP (T2)',       'T2',   None),
+    (1,  'Nov 18–21',    'Alpha Labs PVT LTD',     8001, 'Alpha 150ml TRP (T1)',       'T1',     40000),
+    (2,  'Nov 23–25',    'Samsol',                 8008, 'Samsol Compact Black 200ml', 'FULL',   None),
+    (3,  'Nov 27–28',    'Samsol',                 8011, 'Samsol Compact Black 120ml', 'FULL',   None),
+    (4,  'Nov 30',       'Samsol',                 8005, '120ml Yellow (T1: 10k)',     'T1_10K', 10000),
+    (5,  'Dec 2–3',      'Samsol',                 8007, 'Samsol White 200ml',         'FULL',   None),
+    (6,  'Dec 5–8',      'Alpha Labs PVT LTD',     8020, 'Alpha 150ml Capsule',        'FULL',   None),
+    (7,  'Dec 10',       'Mablay Beauty PVT LTD.', 8015, 'Mablay 130ml White',         'FULL',   None),
+    (8,  'Dec 12–14',    'Samsol',                 8005, '120ml Yellow (T2: 20k)',     'T2_REM', None),
+    (9,  'Dec 16–19',    'Samsol',                 8006, 'Samsol Yellow 200ml',        'FULL',   None),
+    (10, 'Dec 22–Feb 3', 'Alpha Labs PVT LTD',     8001, 'Alpha 150ml TRP (T2)',       'T2',     None),
 ]
 
-# Post-8001-T1 ordered batches (run full remaining order per SKU, then 8001 T2)
-POST_TRANCHE1_ORDER = [8008, 8011, 8005, 8020, 8015, 8007, 8006]
+# Post-8001-T1 ordered queue (8005 split: 10k T1 before 8007, remaining 20k after 8015 and before 8006)
+POST_TRANCHE1_QUEUE = [
+    (8008, None),
+    (8011, None),
+    (8005, 10000),
+    (8007, None),
+    (8020, None),
+    (8015, None),
+    (8005, None),
+    (8006, None),
+]
+POST_TRANCHE1_ORDER = [8008, 8011, 8005, 8007, 8020, 8015, 8006]
 
 
 def _to_date(val):
@@ -171,6 +187,88 @@ def detect_plan_month_name(excel_path):
         if abbr in MONTH_ABBR_TO_FULL:
             return MONTH_ABBR_TO_FULL[abbr]
     return calendar.month_name[datetime.now().month]
+
+
+def detect_active_month_start(excel_path, max_prod_date=None):
+    base = os.path.basename(excel_path)
+    m = re.search(r'Tubex_([A-Za-z]{3})(\d{2})', base, re.IGNORECASE)
+    if m:
+        abbr = m.group(1).lower()
+        yr = 2000 + int(m.group(2))
+        if abbr in MONTH_ABBR_TO_NUM:
+            return date(yr, MONTH_ABBR_TO_NUM[abbr], 1)
+    if max_prod_date:
+        return date(max_prod_date.year, max_prod_date.month, 1)
+    now = datetime.now()
+    return date(now.year, now.month, 1)
+
+
+def find_mrp_pet_row_range(wb):
+    """Locates the PET Required Orders data row range (start_row, end_row) in MRP sheet."""
+    ws_mrp = wb['MRP']
+    in_pet = False
+    start_row = None
+    end_row = None
+    for r in range(1, ws_mrp.max_row + 1):
+        c1 = str(ws_mrp.cell(r, 1).value or '').strip().upper()
+        c5 = str(ws_mrp.cell(r, 5).value or '').strip().upper()
+        if 'PET REQUIRED' in c1:
+            in_pet = True
+            start_row = r + 2
+            continue
+        if in_pet and (c5 == 'TOTAL:' or 'PET MATERIAL REQUIREMENT' in c1):
+            end_row = r - 1
+            break
+    if start_row is None:
+        return 96, 120
+    if end_row is None or end_row < start_row:
+        end_row = start_row + 20
+    return start_row, max(end_row, start_row + 15)
+
+
+def read_prior_plan_actuals(ws_pp, total_row, active_month_start):
+    """
+    Reads already-recorded PET_Plan actuals for dates in [PLAN_START_DATE, active_month_start)
+    so prior-month actuals are preserved and already-completed tranches aren't re-queued.
+    """
+    prior_by_pid = {}
+    prior_last_date = {}
+    prior_t1_8001 = 0
+    if not active_month_start or active_month_start <= PLAN_START_DATE:
+        return prior_by_pid, prior_last_date, prior_t1_8001
+
+    seen_co = False
+    for r in range(3, total_row):
+        dt = _to_date(ws_pp.cell(r, 2).value)
+        if not dt or dt < PLAN_START_DATE or dt >= active_month_start:
+            continue
+        cust = str(ws_pp.cell(r, 4).value or '').strip().upper()
+        if cust == 'CHANGEOVER':
+            seen_co = True
+        act_good = _eval_num(ws_pp.cell(r, 8).value)
+        if act_good <= 0:
+            continue
+
+        pid_raw = ws_pp.cell(r, 6).value
+        pid = None
+        try:
+            if pid_raw not in (None, '-', ''):
+                pid = int(pid_raw)
+        except (ValueError, TypeError):
+            pid = None
+        if pid is None:
+            status_str = str(ws_pp.cell(r, 11).value or '')
+            m = re.search(r'\b(8\d{3})\b', status_str)
+            if m:
+                pid = int(m.group(1))
+        if pid is not None:
+            prior_by_pid[pid] = prior_by_pid.get(pid, 0) + act_good
+            if pid not in prior_last_date or dt > prior_last_date[pid]:
+                prior_last_date[pid] = dt
+            if pid == 8001 and not seen_co:
+                prior_t1_8001 += act_good
+
+    return prior_by_pid, prior_last_date, prior_t1_8001
 
 
 def find_pet_plan_total_row(ws_pp):
@@ -324,7 +422,7 @@ def read_pet_bom_rates(wb):
 def compute_material_readiness(wb, ws_pp, total_row, pl_info, pet_req, rem_by_pid):
     """
     Computes live SKU-by-SKU 6-column Executive PET Material Status & cumulative
-    depletion across all 9 scheduled batches using live Inventory & BOM @ 15% scrap.
+    depletion across all 10 scheduled batches using live Inventory & BOM @ 15% scrap.
     Returns (rows_out, summary_dict).
     """
     inv = read_inventory_stock(wb)
@@ -348,6 +446,10 @@ def compute_material_readiness(wb, ws_pp, total_row, pl_info, pet_req, rem_by_pi
             cap = t1_planned if (pid == 8001 and t1_planned > 0) else (t1_cap or 0)
             produced = t1_produced if pid == 8001 else pl_info['post_plan_by_pid'].get(pid, 0)
             t1_rem_by_pid[pid] = max(0, min(rem_by_pid.get(pid, 0), cap - produced))
+        elif kind == 'T1_10K':
+            cap = t1_cap or 10000
+            prod_total = pl_info['by_pid_total'].get(pid, max(0, pet_req.get(pid, 0) - rem_by_pid.get(pid, 0)))
+            t1_rem_by_pid[pid] = min(rem_by_pid.get(pid, 0), max(0, cap - prod_total))
 
     init_stock = {
         2680: inv.get(2680, 0.0),  # PET Resin A-84
@@ -369,9 +471,9 @@ def compute_material_readiness(wb, ws_pp, total_row, pl_info, pet_req, rem_by_pi
 
     rows_out = []
     for seq, run_dates, client_lbl, pid, label, kind, _t1_cap in SCHEDULED_BATCHES:
-        if kind == 'T1':
+        if kind in ('T1', 'T1_10K'):
             rem_qty = t1_rem_by_pid.get(pid, 0)
-        elif kind == 'T2':
+        elif kind in ('T2', 'T2_REM'):
             rem_qty = max(0, rem_by_pid.get(pid, 0) - t1_rem_by_pid.get(pid, 0))
         else:
             rem_qty = rem_by_pid.get(pid, 0)
@@ -500,10 +602,10 @@ def compute_material_readiness(wb, ws_pp, total_row, pl_info, pet_req, rem_by_pi
     return rows_out, summary
 
 
-def simulate_pet_forecast(ws_pp, total_row, rem_by_pid, by_date, last_date_by_pid, max_prod_date, post_plan_by_pid=None):
+def simulate_pet_forecast(ws_pp, total_row, rem_by_pid, by_date, last_date_by_pid, max_prod_date, post_plan_by_pid=None, by_pid_total=None, prior_t1_8001=0):
     """
     Simulates forward from sim_start following the minimum-changeover sequence:
-      8001 (T1) -> 8008 -> 8011 -> 8005 -> 8020 -> 8015 -> 8007 -> 8006 -> 8001 (T2),
+      8001 (T1) -> 8008 -> 8011 -> 8005 (T1: 10k) -> 8007 -> 8020 -> 8015 -> 8005 (T2: 20k) -> 8006 -> 8001 (T2),
       with 1-day changeover between distinct mould groups and skipping Sundays & Pakistan holidays.
     """
     sim_start = max((max_prod_date + timedelta(days=1)) if max_prod_date else PLAN_START_DATE, PLAN_START_DATE)
@@ -537,7 +639,10 @@ def simulate_pet_forecast(ws_pp, total_row, rem_by_pid, by_date, last_date_by_pi
                 for p in info['pids']:
                     post_plan_by_pid[p] = post_plan_by_pid.get(p, 0) + info['good']
 
-    prod_8001_in_plan = sum(
+    if by_pid_total is None:
+        by_pid_total = dict(post_plan_by_pid)
+
+    prod_8001_in_plan = prior_t1_8001 + sum(
         info['good'] for dt, info in by_date.items()
         if dt >= PLAN_START_DATE and (not first_co_date or dt < first_co_date) and 8001 in info['pids']
     )
@@ -557,11 +662,19 @@ def simulate_pet_forecast(ws_pp, total_row, rem_by_pid, by_date, last_date_by_pi
         queue.append([8001, tranche1_qty])
         allocated_rem[8001] += tranche1_qty
 
-    for pid in POST_TRANCHE1_ORDER:
+    for pid, cap in POST_TRANCHE1_QUEUE:
         avail = max(0, rem.get(pid, 0) - allocated_rem.get(pid, 0))
-        if avail > 0:
-            queue.append([pid, avail])
-            allocated_rem[pid] = allocated_rem.get(pid, 0) + avail
+        if avail <= 0:
+            continue
+        if cap is not None:
+            prod_total = by_pid_total.get(pid, 0)
+            target = max(0, cap - prod_total)
+            qty = min(avail, target)
+        else:
+            qty = avail
+        if qty > 0:
+            queue.append([pid, qty])
+            allocated_rem[pid] = allocated_rem.get(pid, 0) + qty
 
     left_8001 = max(0, rem.get(8001, 0) - allocated_rem.get(8001, 0))
     if left_8001 > 0:
@@ -769,7 +882,7 @@ def _write_material_readiness_block(ws, start_row, start_col, readiness_rows, su
     return tot_row
 
 
-def update_pet_plan_sheet(wb, replan=False):
+def update_pet_plan_sheet(wb, replan=False, active_month_start=None):
     if 'PET_Plan' not in wb.sheetnames:
         print('  [WARN] PET_Plan sheet not found in workbook -- skipped')
         return None
@@ -783,6 +896,26 @@ def update_pet_plan_sheet(wb, replan=False):
     last_date_by_pid = pl_info['last_date_by_pid']
     max_prod_date = pl_info['max_prod_date']
     pet_req = read_mrp_pet_required(wb)
+
+    if active_month_start is None and max_prod_date:
+        active_month_start = date(max_prod_date.year, max_prod_date.month, 1)
+
+    prior_by_pid, prior_last_date, prior_t1_8001 = read_prior_plan_actuals(
+        ws_pp, total_row, active_month_start
+    )
+    eff_post_plan = dict(prior_by_pid)
+    for pid, qty in pl_info['post_plan_by_pid'].items():
+        eff_post_plan[pid] = eff_post_plan.get(pid, 0) + qty
+    eff_by_pid_total = dict(prior_by_pid)
+    for pid, qty in by_pid_total.items():
+        eff_by_pid_total[pid] = eff_by_pid_total.get(pid, 0) + qty
+    eff_last_date = dict(prior_last_date)
+    for pid, dt in last_date_by_pid.items():
+        if pid not in eff_last_date or dt > eff_last_date[pid]:
+            eff_last_date[pid] = dt
+    eff_pl_info = dict(pl_info)
+    eff_pl_info['post_plan_by_pid'] = eff_post_plan
+    eff_pl_info['by_pid_total'] = eff_by_pid_total
 
     rem_by_pid = {
         pid: max(0, pet_req.get(pid, 0) - by_pid_total.get(pid, 0))
@@ -802,8 +935,10 @@ def update_pet_plan_sheet(wb, replan=False):
                 plan_co_dates.add(dt)
 
         _, queue = simulate_pet_forecast(
-            ws_pp, total_row, rem_by_pid, by_date, last_date_by_pid, max_prod_date,
-            post_plan_by_pid=pl_info['post_plan_by_pid'],
+            ws_pp, total_row, rem_by_pid, by_date, eff_last_date, max_prod_date,
+            post_plan_by_pid=eff_post_plan,
+            by_pid_total=eff_by_pid_total,
+            prior_t1_8001=prior_t1_8001,
         )
         q_idx = 0
         need_co = False
@@ -878,7 +1013,10 @@ def update_pet_plan_sheet(wb, replan=False):
             planned_pid_int = None
         planned_qty = _eval_num(ws_pp.cell(r, 7).value)
 
-        if max_prod_date and dt <= max_prod_date:
+        if active_month_start and dt < active_month_start:
+            # Preserve prior-month locked actuals on rolled-over workbooks
+            continue
+        elif max_prod_date and dt <= max_prod_date:
             day_info = by_date.get(dt, {'good': 0, 'waste': 0, 'pids': set()})
             act_good = day_info['good']
             act_waste = day_info['waste']
@@ -906,14 +1044,16 @@ def update_pet_plan_sheet(wb, replan=False):
                         status = f'Behind ({diff:,})'
             ws_pp.cell(r, 11, status)
         else:
-            ws_pp.cell(r, 8, None)
-            ws_pp.cell(r, 9, None)
+            ws_pp.cell(r, 8).value = None
+            ws_pp.cell(r, 9).value = None
             ws_pp.cell(r, 11, 'Off/Changeover' if is_non_prod else 'Scheduled')
 
     # Forecast Finish simulation
     forecast_finish, _ = simulate_pet_forecast(
-        ws_pp, total_row, rem_by_pid, by_date, last_date_by_pid, max_prod_date,
-        post_plan_by_pid=pl_info['post_plan_by_pid'],
+        ws_pp, total_row, rem_by_pid, by_date, eff_last_date, max_prod_date,
+        post_plan_by_pid=eff_post_plan,
+        by_pid_total=eff_by_pid_total,
+        prior_t1_8001=prior_t1_8001,
     )
 
     # Clear & rebuild Right Side cleanly (M..X) so 4-row Reconciliation + shifted tables + Readiness never collide
@@ -948,12 +1088,23 @@ def update_pet_plan_sheet(wb, replan=False):
         cell.border = b_cell
         cell.alignment = a_l if c == 13 else a_c
 
-    recon_rows = [
-        (4, 'Total MRP Required (8 SKUs)', '=Q19'),
-        (5, 'Pre-Plan MTD Produced (Nov 15–17)', f'=SUMIFS(Production_Log!$H$3:$H$8961,Production_Log!$B$3:$B$8961,"PF Machine",Production_Log!$A$3:$A$8961,"<"&$B$3)'),
-        (6, 'Plan Period Produced (From Nov 18)', f'=SUM(H3:H{last_data_row})'),
-        (7, 'Current Remaining Balance', '=Q4-Q5-Q6'),
-    ]
+    if active_month_start and active_month_start > date(2026, 11, 1):
+        mon_abbr = active_month_start.strftime('%b')
+        prev_end = active_month_start - timedelta(days=1)
+        prev_lbl = 'Nov 18–30' if prev_end == date(2026, 11, 30) else f'Nov 18–{prev_end.strftime("%b %d")}'
+        recon_rows = [
+            (4, f'Total MRP Required ({mon_abbr} Opening)', '=Q19'),
+            (5, f'Prior Plan Period Produced ({prev_lbl})', f'=SUMIFS(H3:H{last_data_row},B3:B{last_data_row},"<"&DATE({active_month_start.year},{active_month_start.month},1))'),
+            (6, f'{mon_abbr} MTD Produced', '=R19'),
+            (7, 'Current Remaining Balance', '=S19'),
+        ]
+    else:
+        recon_rows = [
+            (4, 'Total MRP Required (8 SKUs)', '=Q19'),
+            (5, 'Pre-Plan MTD Produced (Nov 15–17)', f'=SUMIFS(Production_Log!$H$3:$H$8961,Production_Log!$B$3:$B$8961,"PF Machine",Production_Log!$A$3:$A$8961,"<"&$B$3)'),
+            (6, 'Plan Period Produced (From Nov 18)', f'=SUM(H3:H{last_data_row})'),
+            (7, 'Current Remaining Balance', '=Q4-Q5-Q6'),
+        ]
     for rr, lbl, formula in recon_rows:
         ws_pp.merge_cells(start_row=rr, start_column=13, end_row=rr, end_column=16)
         ws_pp.cell(rr, 13, lbl)
@@ -987,6 +1138,7 @@ def update_pet_plan_sheet(wb, replan=False):
         cell.border = b_cell
         cell.alignment = a_c
 
+    mrp_pet_start, mrp_pet_end = find_mrp_pet_row_range(wb)
     for idx, (pid, ml, client, pname, base_fin) in enumerate(ORDER_PROGRESS_ROWS):
         rr = 11 + idx
         fin_dt = forecast_finish.get(pid, base_fin)
@@ -994,7 +1146,7 @@ def update_pet_plan_sheet(wb, replan=False):
         ws_pp.cell(rr, 14, ml)
         ws_pp.cell(rr, 15, client)
         ws_pp.cell(rr, 16, pname)
-        ws_pp.cell(rr, 17, f'=IFERROR(INDEX(MRP!$F$96:$F$120,MATCH(M{rr},MRP!$D$96:$D$120,0)),0)')
+        ws_pp.cell(rr, 17, f'=IFERROR(INDEX(MRP!$F${mrp_pet_start}:$F${mrp_pet_end},MATCH(M{rr},MRP!$D${mrp_pet_start}:$D${mrp_pet_end},0)),0)')
         ws_pp.cell(rr, 18, f'=SUMIFS(Production_Log!$H$3:$H$8961,Production_Log!$F$3:$F$8961,M{rr})')
         ws_pp.cell(rr, 19, f'=MAX(0,Q{rr}-R{rr})')
         ws_pp.cell(rr, 20, datetime(base_fin.year, base_fin.month, base_fin.day))
@@ -1103,10 +1255,10 @@ def update_pet_plan_sheet(wb, replan=False):
             cell.alignment = a_r if c == 15 else a_c
 
     # 4. Live Material Status (Unified 9-col grid, Col T:U merged for Packing)
-    readiness_rows, mat_summary = compute_material_readiness(wb, ws_pp, total_row, pl_info, pet_req, rem_by_pid)
+    readiness_rows, mat_summary = compute_material_readiness(wb, ws_pp, total_row, eff_pl_info, pet_req, rem_by_pid)
     _write_material_readiness_block(ws_pp, wk_tot_row + 2, 13, readiness_rows, mat_summary)
 
-    # Remove any leftover columns beyond Col U (21) and rows beyond TOTAL row (80)
+    # Remove any leftover columns beyond Col U (21) and rows beyond TOTAL row
     if ws_pp.max_column > 21:
         ws_pp.delete_cols(22, ws_pp.max_column - 21)
     if ws_pp.max_row > total_row:
@@ -1114,7 +1266,7 @@ def update_pet_plan_sheet(wb, replan=False):
     for col_let in ['V', 'W', 'X', 'Y', 'Z']:
         ws_pp.column_dimensions.pop(col_let, None)
 
-    # Exact unified column widths across A..U and uniform row heights R1..R80
+    # Exact unified column widths across A..U and uniform row heights R1..TOTAL
     pet_plan_widths = {
         1: 9.5, 2: 18.5, 3: 9.0, 4: 24.0, 5: 50.0, 6: 8.0,
         7: 13.5, 8: 13.5, 9: 13.5, 10: 13.5, 11: 18.0,
@@ -1207,7 +1359,7 @@ def update_tubes_plan_hook(wb):
     return True
 
 
-def export_standalone_plan(wb, month_name, pet_stats):
+def export_standalone_plan(wb, month_name, pet_stats, active_month_start=None):
     """
     Exports standalone shareable d:\\Alpha\\<MonthName>_Plan.xlsx with:
       - '<MonthName> Plan PET'
@@ -1358,12 +1510,24 @@ def export_standalone_plan(wb, month_name, pet_stats):
         cell.alignment = align_l if c == 12 else align_c
 
     pre_plan_mtd = pet_stats['pre_plan_mtd'] if pet_stats else 0
-    for rr, lbl, val in [
-        (4, 'Total MRP Required (8 SKUs)', '=P19'),
-        (5, 'Pre-Plan MTD Produced (Nov 15–17)', pre_plan_mtd),
-        (6, 'Plan Period Produced (From Nov 18)', f'=SUM(G3:G{last_data_row})'),
-        (7, 'Current Remaining Balance', '=P4-P5-P6'),
-    ]:
+    if active_month_start and active_month_start > date(2026, 11, 1):
+        mon_abbr = active_month_start.strftime('%b')
+        prev_end = active_month_start - timedelta(days=1)
+        prev_lbl = 'Nov 18–30' if prev_end == date(2026, 11, 30) else f'Nov 18–{prev_end.strftime("%b %d")}'
+        standalone_recon = [
+            (4, f'Total MRP Required ({mon_abbr} Opening)', '=P19'),
+            (5, f'Prior Plan Period Produced ({prev_lbl})', f'=SUMIFS(G3:G{last_data_row},B3:B{last_data_row},"<"&DATE({active_month_start.year},{active_month_start.month},1))'),
+            (6, f'{mon_abbr} MTD Produced', '=Q19'),
+            (7, 'Current Remaining Balance', '=R19'),
+        ]
+    else:
+        standalone_recon = [
+            (4, 'Total MRP Required (8 SKUs)', '=P19'),
+            (5, 'Pre-Plan MTD Produced (Nov 15–17)', pre_plan_mtd),
+            (6, 'Plan Period Produced (From Nov 18)', f'=SUM(G3:G{last_data_row})'),
+            (7, 'Current Remaining Balance', '=P4-P5-P6'),
+        ]
+    for rr, lbl, val in standalone_recon:
         ws_daily.merge_cells(start_row=rr, start_column=12, end_row=rr, end_column=15)
         ws_daily.cell(rr, 12, lbl)
         ws_daily.cell(rr, 16, val)
@@ -1568,13 +1732,14 @@ def main(argv=None):
     print(f'Update Plans: {os.path.basename(excel_path)} (replan={args.replan})')
     check_not_locked(excel_path)
 
+    active_month_start = detect_active_month_start(excel_path)
     wb = openpyxl.load_workbook(excel_path, data_only=False)
-    pet_stats = update_pet_plan_sheet(wb, replan=args.replan)
+    pet_stats = update_pet_plan_sheet(wb, replan=args.replan, active_month_start=active_month_start)
     update_tubes_plan_hook(wb)
     atomic_save(wb, excel_path)
 
     month_name = detect_plan_month_name(excel_path)
-    export_standalone_plan(wb, month_name, pet_stats)
+    export_standalone_plan(wb, month_name, pet_stats, active_month_start=active_month_start)
     wb.close()
 
 

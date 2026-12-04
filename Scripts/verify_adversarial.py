@@ -19,7 +19,7 @@ def check_excel_integrity():
     print("=" * 80)
     
     workbooks = [
-        ('Tubex_Nov26.xlsx', True),
+        ('Tubex_Dec26.xlsx', True),
         ('August_Plan.xlsx', True),
         (os.path.join('Aerosol', 'Aerosol BOM.xlsx'), True),
         (os.path.join('Aerosol', 'Aerosol_Job_Card.xlsx'), True),
@@ -37,6 +37,7 @@ def check_excel_integrity():
         (os.path.join('Tubex Records', 'Tubex_Aug26.xlsx'), False), # Closed legacy archive
         (os.path.join('Tubex Records', 'Tubex_Sep26.xlsx'), False), # Closed legacy archive
         (os.path.join('Tubex Records', 'Tubex_Oct26.xlsx'), False), # Closed legacy archive
+        (os.path.join('Tubex Records', 'Tubex_Nov26.xlsx'), False), # Closed legacy archive
         (os.path.join('Aerosol', 'Tubex_v10_30.xlsx'), False), # Closed legacy baseline
     ]
     
