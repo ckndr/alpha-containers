@@ -5,6 +5,7 @@
 
 # Keep the main versioned Tubex workbook synced for home/office work.
 !Tubex*.xlsx
+!Alpha_Planner.xlsx
 
 # ── ERP exports & data files ──
 *.pdf
